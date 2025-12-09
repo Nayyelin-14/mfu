@@ -1,0 +1,10 @@
+# =========================
+# File: elearning/Backend/.dockerignore
+# =========================
+node_modules
+npm-debug.log*
+.git
+Dockerfile
+# =========================
+# END OF FILE: elearning/Backend/.dockerignore
+# =========================

@@ -1,0 +1,27 @@
+# =========================
+# File: ./docker-compose.dev.yml
+# (ใช้เฉพาะโหมด dev: bind-mount โค้ด + fallback npm install)
+# =========================
+services:
+  express:
+    image: node:18-bullseye
+    working_dir: /usr/src/app
+    volumes:
+      - ./elearning/Backend:/usr/src/app
+    # dev เท่านั้น: ให้รัน install ที่ runtime เพื่อ hot-reload ง่าย
+    command: ["sh", "-lc", "npm ci || npm install && npm run dev || node server.js"]
+    ports:
+      - "8080:8080"
+    env_file:
+      - ./elearning/Backend/.env
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8080
+    depends_on:
+      - mysql
+    networks:
+      - app-network
+    restart: always
+# =========================
+# END OF FILE: ./docker-compose.dev.yml
+# =========================

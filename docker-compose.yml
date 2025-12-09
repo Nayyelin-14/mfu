@@ -1,0 +1,71 @@
+# =========================
+# File: ./docker-compose.yml
+# =========================
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on:
+      - express
+    ports:
+      - "80:80"
+    volumes:
+      # เสิร์ฟ Frontend ที่ build แล้ว
+      - ./elearning/Frontend/dist:/usr/share/nginx/html/elearning:ro
+      # ใช้ nginx.conf เดิมของคุณ
+      - ./nginx/default.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - app-network
+    restart: always
+
+  # ⬇︎ เปลี่ยนจาก image + npm ci ตอนรัน → เป็น build image พร้อม deps ตั้งแต่ตอน build
+  express:
+    build:
+      context: ./elearning/Backend
+      dockerfile: Dockerfile
+    # ไม่ bind-mount โค้ดทับใน prod เพื่อไม่ชน node_modules ภายใน image
+    ports:
+      - "8080:8080"
+    env_file:
+      - ./elearning/Backend/.env
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8080
+    depends_on:
+      - mysql
+    networks:
+      - app-network
+    restart: always
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: elearning
+    expose:
+      - "3306"
+    volumes:
+      - ./elearning/mysql-data:/var/lib/mysql
+    networks:
+      - app-network
+    restart: always
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: root
+      PMA_PASSWORD: rootpassword
+    expose:
+      - "80"
+    depends_on:
+      - mysql
+    networks:
+      - app-network
+    restart: always
+
+networks:
+  app-network:
+    external: true
+# =========================
+# END OF FILE: ./docker-compose.yml
+# =========================
